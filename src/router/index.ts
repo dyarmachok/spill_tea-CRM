@@ -42,6 +42,12 @@ const router = createRouter({
           meta: { title: 'Черга публікацій' },
         },
         {
+          path: 'reports',
+          name: 'reports',
+          component: () => import('../views/ReportsView.vue'),
+          meta: { title: 'Скарги' },
+        },
+        {
           path: 'categories',
           name: 'categories',
           component: () => import('../views/CategoriesView.vue'),

@@ -1,13 +1,19 @@
 <script setup lang="ts">
-import { ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { ref, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 
 import { useAuthStore } from '@/stores/auth'
+import { useReportsStore } from '@/stores/reports'
 
 const auth = useAuthStore()
 const router = useRouter()
 
 const drawer = ref(true)
+
+const reports = useReportsStore()
+const route = useRoute()
+// Нові скарги з'являються в лічильнику при переході між сторінками
+watch(() => route.path, reports.refresh, { immediate: true })
 
 const menu = [
   // exact: інакше порожній дочірній шлях '' вважається активним на будь-якій сторінці layout
@@ -20,6 +26,7 @@ const menu = [
   { title: 'Sources', icon: 'mdi-database-outline', to: { name: 'sources' } },
   { title: 'SpillTea', icon: 'mdi-tea-outline', to: { name: 'spilltea' } },
   { title: 'Черга', icon: 'mdi-calendar-clock-outline', to: { name: 'queue' } },
+  { title: 'Скарги', icon: 'mdi-flag-outline', to: { name: 'reports' } },
   { title: 'Категорії', icon: 'mdi-shape-outline', to: { name: 'categories' } },
   { title: 'Користувачі', icon: 'mdi-account-multiple-outline', to: { name: 'users' } },
 ]
@@ -42,7 +49,11 @@ function logout() {
         :exact="item.exact"
         :prepend-icon="item.icon"
         :title="item.title"
-      />
+      >
+        <template v-if="item.to.name === 'reports' && reports.openTotal" #append>
+          <v-badge color="error" :content="reports.openTotal" inline />
+        </template>
+      </v-list-item>
     </v-list>
   </v-navigation-drawer>
 
