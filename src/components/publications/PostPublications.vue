@@ -3,6 +3,7 @@ import { computed, ref } from 'vue'
 
 import type { PublicationChannel } from '@/api/publications'
 import type { SpillTeaPost } from '@/api/spilltea'
+import { usePublishToSite } from '@/composables/usePublishToSite'
 import { formatDateTime } from '@/utils/date'
 import { channelIcons, channelLabels, statusColors, statusLabels } from '@/utils/publications'
 import PublicationActions from './PublicationActions.vue'
@@ -14,7 +15,6 @@ const emit = defineEmits<{ changed: [] }>()
 const publishOpen = ref(false)
 const error = ref('')
 
-const publishChannel = ref<PublicationChannel>('site')
 const publishLabels: Record<PublicationChannel, string> = { site: 'На сайт', threads: 'В Threads' }
 
 /** Канали, куди пост ще не додано */
@@ -24,10 +24,9 @@ const freeChannels = computed(() =>
   ),
 )
 
-function openPublish(channel: PublicationChannel) {
-  publishChannel.value = channel
-  publishOpen.value = true
-}
+const { publishingId, publishToSite } = usePublishToSite(changed, (message) => {
+  error.value = message
+})
 
 function changed() {
   error.value = ''
@@ -48,7 +47,8 @@ function changed() {
           size="small"
           class="ml-2"
           :prepend-icon="channelIcons[channel]"
-          @click="openPublish(channel)"
+          :loading="channel === 'site' && publishingId === post.id"
+          @click="channel === 'site' ? publishToSite(post.id) : (publishOpen = true)"
         >
           {{ publishLabels[channel] }}
         </v-btn>
@@ -97,6 +97,6 @@ function changed() {
       Ще не заплановано ні на сайт, ні в Threads
     </v-card-text>
 
-    <PublishDialog v-model="publishOpen" :post="post" :channel="publishChannel" @done="changed" />
+    <PublishDialog v-model="publishOpen" :post="post" @done="changed" />
   </v-card>
 </template>

@@ -1,33 +1,21 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 
-import {
-  publicationsApi,
-  type PublicationChannel,
-  type PublishAt,
-  type ScheduleInfo,
-} from '@/api/publications'
+import { publicationsApi, type PublishAt, type ScheduleInfo } from '@/api/publications'
 import type { SpillTeaPost } from '@/api/spilltea'
-import { channelIcons, channelLabels } from '@/utils/publications'
 import WhenPicker from './WhenPicker.vue'
 
-/** channel — з якої кнопки відкрито: позначається лише він; без нього — всі вільні */
-const props = defineProps<{ post: SpillTeaPost; channel?: PublicationChannel }>()
+/** Планування в Threads; на сайт публікують одразу, без діалогу (usePublishToSite) */
+const props = defineProps<{ post: SpillTeaPost }>()
 const emit = defineEmits<{ done: [] }>()
 const open = defineModel<boolean>({ required: true })
 
-const ALL: PublicationChannel[] = ['site', 'threads']
-
 const schedule = ref<ScheduleInfo | null>(null)
-const channels = ref<PublicationChannel[]>([])
 const at = ref<PublishAt>('queue')
 const picker = ref<{ valid: boolean } | null>(null)
 const saving = ref(false)
 const error = ref('')
 
-/** Канали, куди пост уже додано */
-const taken = computed(() => new Set(props.post.publications.map((p) => p.channel)))
-const available = computed(() => ALL.filter((c) => !taken.value.has(c)))
 const hasEnglish = computed(() => props.post.translations.some((t) => t.lang === 'en'))
 
 watch(
@@ -35,7 +23,6 @@ watch(
   async (value) => {
     if (!value) return
     error.value = ''
-    channels.value = available.value.filter((c) => !props.channel || c === props.channel)
     try {
       schedule.value = await publicationsApi.schedule()
     } catch (e) {
@@ -49,7 +36,7 @@ async function submit(when: PublishAt = at.value) {
   saving.value = true
   error.value = ''
   try {
-    await publicationsApi.publish(props.post.id, channels.value, when)
+    await publicationsApi.publish(props.post.id, ['threads'], when)
     emit('done')
     open.value = false
   } catch (e) {
@@ -62,7 +49,7 @@ async function submit(when: PublishAt = at.value) {
 
 <template>
   <v-dialog v-model="open" max-width="520">
-    <v-card title="Опублікувати">
+    <v-card title="Опублікувати в Threads">
       <v-card-text>
         <v-alert v-if="error" type="error" variant="tonal" class="mb-4" :text="error" />
         <v-alert
@@ -81,32 +68,20 @@ async function submit(when: PublishAt = at.value) {
           text="Публікатор на сервері вимкнено (PUBLISHER_ENABLED) — заплановане не опублікується"
         />
 
-        <div class="text-subtitle-2 mb-1">Куди</div>
-        <v-checkbox
-          v-for="channel in ALL"
-          :key="channel"
-          v-model="channels"
-          :value="channel"
-          :disabled="taken.has(channel)"
-          :prepend-icon="channelIcons[channel]"
-          :hint="
-            taken.has(channel)
-              ? 'Уже заплановано або опубліковано'
-              : channel === 'threads' && schedule && !schedule.threadsEnabled
-                ? 'Немає токена Threads — публікація завершиться помилкою'
-                : channel === 'threads'
-                  ? 'Довгий текст розіб’ється на ланцюжок; частини можна змінити після планування'
-                  : undefined
-          "
-          :persistent-hint="taken.has(channel) || channel === 'threads'"
-          :label="channelLabels[channel]"
-          density="comfortable"
+        <v-alert
+          v-if="schedule && !schedule.threadsEnabled"
+          type="warning"
+          variant="tonal"
+          density="compact"
+          class="mb-4"
+          text="Немає токена Threads — публікація завершиться помилкою"
         />
 
-        <div class="text-subtitle-2 mt-4 mb-1">Коли</div>
+        <div class="text-subtitle-2 mb-1">Коли</div>
         <WhenPicker ref="picker" v-model="at" allow-queue :next-slot="schedule?.nextSlots[0]" />
         <div class="text-caption text-medium-emphasis">
-          Публікується англійська версія. Усі обрані канали отримують один час.
+          Публікується англійська версія. Довгий текст розіб’ється на ланцюжок; частини можна
+          змінити після планування.
         </div>
       </v-card-text>
 
@@ -119,7 +94,7 @@ async function submit(when: PublishAt = at.value) {
           variant="tonal"
           prepend-icon="mdi-send"
           :loading="saving"
-          :disabled="!channels.length || !hasEnglish"
+          :disabled="!hasEnglish"
           @click="submit('now')"
         >
           Опублікувати зараз
@@ -128,7 +103,7 @@ async function submit(when: PublishAt = at.value) {
           color="primary"
           variant="flat"
           :loading="saving"
-          :disabled="!channels.length || !hasEnglish || !picker?.valid"
+          :disabled="!hasEnglish || !picker?.valid"
           @click="submit()"
         >
           {{ at === 'now' ? 'Опублікувати' : 'Запланувати' }}
