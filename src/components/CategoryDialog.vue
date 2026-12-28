@@ -23,6 +23,7 @@ const form = reactive<Record<Language, LocalizedName>>(
   >,
 )
 const reviewed = ref(false)
+const paid = ref(false)
 const saving = ref(false)
 const slugifying = reactive(new Set<Language>())
 const error = ref('')
@@ -38,6 +39,7 @@ function reset() {
     form[lang].slug = props.category.translations[lang]?.slug ?? ''
   }
   reviewed.value = !!props.category.reviewedAt
+  paid.value = props.category.paid
   error.value = ''
 }
 
@@ -59,7 +61,10 @@ const changes = computed(() => {
 })
 
 const reviewedChanged = computed(() => reviewed.value !== !!props.category.reviewedAt)
-const dirty = computed(() => Object.keys(changes.value).length > 0 || reviewedChanged.value)
+const paidChanged = computed(() => paid.value !== props.category.paid)
+const dirty = computed(
+  () => Object.keys(changes.value).length > 0 || reviewedChanged.value || paidChanged.value,
+)
 const valid = computed(() =>
   languageOrder.every(
     (l) =>
@@ -87,6 +92,7 @@ async function save() {
     const body: CategoryUpdate = {}
     if (Object.keys(changes.value).length) body.translations = changes.value
     if (reviewedChanged.value) body.reviewed = reviewed.value
+    if (paidChanged.value) body.paid = paid.value
     emit('saved', await categoriesApi.update(props.category.id, body))
     open.value = false
   } catch (e) {
@@ -148,6 +154,11 @@ async function saveAsReviewed() {
         </v-row>
 
         <v-checkbox v-model="reviewed" label="Перевірено: назви й slug коректні" hide-details />
+        <v-checkbox
+          v-model="paid"
+          label="Платна (Tea+): повний текст лише для передплатників, у Threads не публікується"
+          hide-details
+        />
       </v-card-text>
 
       <v-card-actions>

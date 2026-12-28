@@ -15,12 +15,15 @@ export interface Category {
   reviewedAt: string | null
   /** Постів у SpillTea */
   postCount: number
+  /** Платна (Tea+): на сайті текст лише для передплатників, у Threads не публікується */
+  paid: boolean
   translations: Partial<Record<Language, LocalizedName>>
   updatedAt: string
 }
 
 export interface CategoryUpdate {
   reviewed?: boolean
+  paid?: boolean
   /** Лише змінені мови й поля */
   translations?: Partial<Record<Language, Partial<LocalizedName>>>
 }
