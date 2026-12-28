@@ -5,7 +5,7 @@ import { publicationsApi, type PublishAt, type ScheduleInfo } from '@/api/public
 import type { SpillTeaPost } from '@/api/spilltea'
 import WhenPicker from './WhenPicker.vue'
 
-/** Планування в Threads; на сайт публікують одразу, без діалогу (usePublishToSite) */
+/** Планування в Threads; на сайт публікують одразу, без діалогу (PublishSiteDialog) */
 const props = defineProps<{ post: SpillTeaPost }>()
 const emit = defineEmits<{ done: [] }>()
 const open = defineModel<boolean>({ required: true })

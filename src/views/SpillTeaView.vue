@@ -12,8 +12,8 @@ import {
 import PostCard from '@/components/PostCard.vue'
 import PublicationChips from '@/components/publications/PublicationChips.vue'
 import PublishDialog from '@/components/publications/PublishDialog.vue'
+import PublishSiteDialog from '@/components/publications/PublishSiteDialog.vue'
 import { useListQuery, useQueryParam } from '@/composables/useListQuery'
-import { usePublishToSite } from '@/composables/usePublishToSite'
 import {
   categoryName,
   CRM_LANGUAGE,
@@ -60,9 +60,14 @@ const freeChannels = (post: SpillTeaPost) =>
 const languagesOf = (post: SpillTeaPost) =>
   languageOrder.filter((lang) => post.translations.some((t) => t.lang === lang))
 
-/** Пост, для якого відкрито діалог Threads */
+/** Пост, для якого відкрито діалог публікації */
 const publishing = ref<SpillTeaPost | null>(null)
 const publishOpen = ref(false)
+const siteOpen = ref(false)
+function openSite(post: SpillTeaPost) {
+  publishing.value = post
+  siteOpen.value = true
+}
 function openThreads(post: SpillTeaPost) {
   publishing.value = post
   publishOpen.value = true
@@ -89,10 +94,6 @@ async function loadPosts() {
     loading.value = false
   }
 }
-
-const { publishingId, publishToSite } = usePublishToSite(loadPosts, (message) => {
-  error.value = message
-})
 
 onMounted(async () => {
   try {
@@ -174,8 +175,7 @@ watch(() => [page.value, categoryId.value, onSiteParam.value, onThreadsParam.val
             variant="text"
             color="primary"
             :prepend-icon="channelIcons[channel]"
-            :loading="channel === 'site' && publishingId === post.id"
-            @click="channel === 'site' ? publishToSite(post.id) : openThreads(post)"
+            @click="channel === 'site' ? openSite(post) : openThreads(post)"
           >
             {{ publishLabels[channel] }}
           </v-btn>
@@ -199,6 +199,8 @@ watch(() => [page.value, categoryId.value, onSiteParam.value, onThreadsParam.val
   />
 
   <PublishDialog v-if="publishing" v-model="publishOpen" :post="publishing" @done="loadPosts" />
+
+  <PublishSiteDialog v-if="publishing" v-model="siteOpen" :post="publishing" @done="loadPosts" />
 
   <v-pagination
     v-if="data && data.totalPages > 1"
