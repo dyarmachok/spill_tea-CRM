@@ -11,7 +11,8 @@ import type { SpillTeaPost } from '@/api/spilltea'
 import { channelIcons, channelLabels } from '@/utils/publications'
 import WhenPicker from './WhenPicker.vue'
 
-const props = defineProps<{ post: SpillTeaPost }>()
+/** channel — з якої кнопки відкрито: позначається лише він; без нього — всі вільні */
+const props = defineProps<{ post: SpillTeaPost; channel?: PublicationChannel }>()
 const emit = defineEmits<{ done: [] }>()
 const open = defineModel<boolean>({ required: true })
 
@@ -34,7 +35,7 @@ watch(
   async (value) => {
     if (!value) return
     error.value = ''
-    channels.value = [...available.value]
+    channels.value = available.value.filter((c) => !props.channel || c === props.channel)
     try {
       schedule.value = await publicationsApi.schedule()
     } catch (e) {

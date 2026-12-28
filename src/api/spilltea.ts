@@ -49,6 +49,8 @@ export interface SpillTeaQuery {
   categoryId?: number
   /** true — опубліковані на сайті, false — ще ні */
   onSite?: boolean
+  /** true — опубліковані в Threads, false — ще ні */
+  onThreads?: boolean
 }
 
 export const spillteaApi = {

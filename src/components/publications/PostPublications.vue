@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 
+import type { PublicationChannel } from '@/api/publications'
 import type { SpillTeaPost } from '@/api/spilltea'
 import { formatDateTime } from '@/utils/date'
 import { channelIcons, channelLabels, statusColors, statusLabels } from '@/utils/publications'
@@ -13,7 +14,20 @@ const emit = defineEmits<{ changed: [] }>()
 const publishOpen = ref(false)
 const error = ref('')
 
-const canAdd = computed(() => props.post.publications.length < 2)
+const publishChannel = ref<PublicationChannel>('site')
+const publishLabels: Record<PublicationChannel, string> = { site: 'На сайт', threads: 'В Threads' }
+
+/** Канали, куди пост ще не додано */
+const freeChannels = computed(() =>
+  (['site', 'threads'] as const).filter(
+    (c) => !props.post.publications.some((p) => p.channel === c),
+  ),
+)
+
+function openPublish(channel: PublicationChannel) {
+  publishChannel.value = channel
+  publishOpen.value = true
+}
 
 function changed() {
   error.value = ''
@@ -27,14 +41,16 @@ function changed() {
       <v-card-title class="text-subtitle-1">Публікація</v-card-title>
       <template #append>
         <v-btn
-          v-if="canAdd"
+          v-for="channel in freeChannels"
+          :key="channel"
           color="primary"
           variant="tonal"
           size="small"
-          prepend-icon="mdi-send-clock-outline"
-          @click="publishOpen = true"
+          class="ml-2"
+          :prepend-icon="channelIcons[channel]"
+          @click="openPublish(channel)"
         >
-          Опублікувати
+          {{ publishLabels[channel] }}
         </v-btn>
       </template>
     </v-card-item>
@@ -81,6 +97,6 @@ function changed() {
       Ще не заплановано ні на сайт, ні в Threads
     </v-card-text>
 
-    <PublishDialog v-model="publishOpen" :post="post" @done="changed" />
+    <PublishDialog v-model="publishOpen" :post="post" :channel="publishChannel" @done="changed" />
   </v-card>
 </template>

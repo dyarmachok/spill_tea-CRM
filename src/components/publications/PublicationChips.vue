@@ -1,6 +1,11 @@
 <script setup lang="ts">
 import type { Publication } from '@/api/publications'
-import { channelIcons, channelLabels, publicationSummary, statusColors } from '@/utils/publications'
+import {
+  channelIcons,
+  publicationBadge,
+  publicationSummary,
+  statusColors,
+} from '@/utils/publications'
 
 defineProps<{ publications: Publication[] }>()
 </script>
@@ -15,7 +20,7 @@ defineProps<{ publications: Publication[] }>()
     :prepend-icon="channelIcons[p.channel]"
     :title="p.error ? `${publicationSummary(p)}\n${p.error}` : publicationSummary(p)"
   >
-    {{ channelLabels[p.channel] }}
+    {{ publicationBadge(p) }}
     <v-icon v-if="p.status === 'published'" icon="mdi-check" size="small" end />
     <v-icon v-else-if="p.status === 'failed'" icon="mdi-alert-circle-outline" size="small" end />
     <v-icon v-else icon="mdi-clock-outline" size="small" end />

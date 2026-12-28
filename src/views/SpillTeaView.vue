@@ -2,6 +2,7 @@
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 
 import type { Paginated } from '@/api/http'
+import type { PublicationChannel } from '@/api/publications'
 import {
   spillteaApi,
   type Language,
@@ -19,11 +20,13 @@ import {
   languageOrder,
   translationFor,
 } from '@/utils/languages'
+import { channelIcons } from '@/utils/publications'
 
 const LIMIT = 20
 
 const { page, categoryId } = useListQuery()
 const onSiteParam = useQueryParam('onSite')
+const onThreadsParam = useQueryParam('onThreads')
 
 const categories = ref<SpillTeaCategory[]>([])
 const data = ref<Paginated<SpillTeaPost> | null>(null)
@@ -41,14 +44,28 @@ const siteItems = [
   { title: 'На сайті', value: 'true' },
 ]
 
+const threadsItems = [
+  { title: 'Ще не в Threads', value: 'false' },
+  { title: 'У Threads', value: 'true' },
+]
+
+const channels: PublicationChannel[] = ['site', 'threads']
+const publishLabels: Record<PublicationChannel, string> = { site: 'На сайт', threads: 'В Threads' }
+
+/** Канали, куди пост ще не додано */
+const freeChannels = (post: SpillTeaPost) =>
+  channels.filter((c) => !post.publications.some((p) => p.channel === c))
+
 const languagesOf = (post: SpillTeaPost) =>
   languageOrder.filter((lang) => post.translations.some((t) => t.lang === lang))
 
 /** Пост, для якого відкрито діалог публікації */
 const publishing = ref<SpillTeaPost | null>(null)
 const publishOpen = ref(false)
-function openPublish(post: SpillTeaPost) {
+const publishChannel = ref<PublicationChannel>('site')
+function openPublish(post: SpillTeaPost, channel: PublicationChannel) {
   publishing.value = post
+  publishChannel.value = channel
   publishOpen.value = true
 }
 
@@ -65,6 +82,7 @@ async function loadPosts() {
       limit: LIMIT,
       categoryId: categoryId.value ? Number(categoryId.value) : undefined,
       onSite: onSiteParam.value ? onSiteParam.value === 'true' : undefined,
+      onThreads: onThreadsParam.value ? onThreadsParam.value === 'true' : undefined,
     })
   } catch (e) {
     error.value = e instanceof Error ? e.message : 'Не вдалося завантажити пости'
@@ -81,7 +99,9 @@ onMounted(async () => {
   }
 })
 
-watch(() => [page.value, categoryId.value, onSiteParam.value], loadPosts, { immediate: true })
+watch(() => [page.value, categoryId.value, onSiteParam.value, onThreadsParam.value], loadPosts, {
+  immediate: true,
+})
 </script>
 
 <template>
@@ -99,6 +119,15 @@ watch(() => [page.value, categoryId.value, onSiteParam.value], loadPosts, { imme
       v-model="onSiteParam"
       :items="siteItems"
       label="Сайт"
+      clearable
+      hide-details
+      density="comfortable"
+      style="max-width: 240px"
+    />
+    <v-select
+      v-model="onThreadsParam"
+      :items="threadsItems"
+      label="Threads"
       clearable
       hide-details
       density="comfortable"
@@ -137,13 +166,14 @@ watch(() => [page.value, categoryId.value, onSiteParam.value], loadPosts, { imme
           <PublicationChips :publications="post.publications" />
           <v-spacer />
           <v-btn
-            v-if="post.publications.length < 2"
+            v-for="channel in freeChannels(post)"
+            :key="channel"
             variant="text"
             color="primary"
-            prepend-icon="mdi-send-clock-outline"
-            @click="openPublish(post)"
+            :prepend-icon="channelIcons[channel]"
+            @click="openPublish(post, channel)"
           >
-            Опублікувати
+            {{ publishLabels[channel] }}
           </v-btn>
           <v-btn
             :to="{ name: 'spilltea-post', params: { id: post.id } }"
@@ -164,7 +194,13 @@ watch(() => [page.value, categoryId.value, onSiteParam.value], loadPosts, { imme
     text="Перекладіть пост у Sources — він з'явиться тут усіма мовами"
   />
 
-  <PublishDialog v-if="publishing" v-model="publishOpen" :post="publishing" @done="loadPosts" />
+  <PublishDialog
+    v-if="publishing"
+    v-model="publishOpen"
+    :post="publishing"
+    :channel="publishChannel"
+    @done="loadPosts"
+  />
 
   <v-pagination
     v-if="data && data.totalPages > 1"

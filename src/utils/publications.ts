@@ -11,6 +11,15 @@ export const channelIcons: Record<PublicationChannel, string> = {
   threads: 'mdi-at',
 }
 
+/** Позначка на картці поста: куди вже опубліковано чи заплановано */
+export function publicationBadge(p: Publication) {
+  const place = p.channel === 'site' ? 'на сайті' : 'у Threads'
+  if (p.status === 'published') return `Опубліковано ${place}`
+  if (p.status === 'failed') return `Помилка: ${channelLabels[p.channel]}`
+  if (p.status === 'publishing') return `Публікується ${place}`
+  return `Заплановано ${p.channel === 'site' ? 'на сайт' : 'в Threads'}`
+}
+
 export const statusLabels: Record<PublicationStatus, string> = {
   scheduled: 'Заплановано',
   publishing: 'Публікується',
