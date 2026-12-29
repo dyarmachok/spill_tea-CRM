@@ -4,6 +4,7 @@ import { useRoute, useRouter } from 'vue-router'
 
 import { useAuthStore } from '@/stores/auth'
 import { useReportsStore } from '@/stores/reports'
+import { useSubmissionsStore } from '@/stores/submissions'
 
 const auth = useAuthStore()
 const router = useRouter()
@@ -12,8 +13,16 @@ const drawer = ref(true)
 
 const reports = useReportsStore()
 const route = useRoute()
-// Нові скарги з'являються в лічильнику при переході між сторінками
-watch(() => route.path, reports.refresh, { immediate: true })
+const submissions = useSubmissionsStore()
+// Нові скарги й пости з'являються в лічильниках при переході між сторінками
+watch(
+  () => route.path,
+  () => {
+    reports.refresh()
+    submissions.refresh()
+  },
+  { immediate: true },
+)
 
 const menu = [
   // exact: інакше порожній дочірній шлях '' вважається активним на будь-якій сторінці layout
@@ -52,6 +61,9 @@ function logout() {
       >
         <template v-if="item.to.name === 'reports' && reports.openTotal" #append>
           <v-badge color="error" :content="reports.openTotal" inline />
+        </template>
+        <template v-else-if="item.to.name === 'spilltea' && submissions.pendingTotal" #append>
+          <v-badge color="warning" :content="submissions.pendingTotal" inline />
         </template>
       </v-list-item>
     </v-list>

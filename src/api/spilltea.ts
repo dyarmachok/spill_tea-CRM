@@ -36,6 +36,10 @@ export interface SpillTeaPost {
   image: PostImage | null
   /** Опубліковано на сайті; null — ні */
   publishedAt: string | null
+  /** Надіслано користувачем із сайту; null — імпорт */
+  submittedAt: string | null
+  rejectedAt: string | null
+  allowComments: boolean
   createdAt: string
   updatedAt: string
   translations: SpillTeaTranslation[]
@@ -51,11 +55,14 @@ export interface SpillTeaQuery {
   onSite?: boolean
   /** true — опубліковані в Threads, false — ще ні */
   onThreads?: boolean
+  /** Лише надіслані з сайту */
+  submission?: 'pending' | 'rejected' | 'all'
 }
 
 export const spillteaApi = {
   list: (query: SpillTeaQuery = {}) =>
     request<Paginated<SpillTeaPost>>(`/api/spilltea?${toQueryString(query)}`),
   get: (id: number) => request<SpillTeaPost>(`/api/spilltea/${id}`),
+  reject: (id: number) => request<SpillTeaPost>(`/api/spilltea/${id}/reject`, { method: 'POST' }),
   categories: () => request<SpillTeaCategory[]>('/api/spilltea/categories'),
 }

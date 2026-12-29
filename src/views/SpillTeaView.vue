@@ -22,12 +22,45 @@ import {
   translationFor,
 } from '@/utils/languages'
 import { channelIcons } from '@/utils/publications'
+import { useSubmissionsStore } from '@/stores/submissions'
 
 const LIMIT = 20
 
 const { page, categoryId } = useListQuery()
 const onSiteParam = useQueryParam('onSite')
 const onThreadsParam = useQueryParam('onThreads')
+const submissionParam = useQueryParam('submission')
+const submissions = useSubmissionsStore()
+
+const submissionItems = [
+  { title: 'На перевірці', value: 'pending' },
+  { title: 'Відхилені', value: 'rejected' },
+  { title: 'Усі від користувачів', value: 'all' },
+]
+
+/** Пост, для якого відкрито підтвердження відхилення */
+const toReject = ref<SpillTeaPost | null>(null)
+const rejecting = ref(false)
+
+async function reject() {
+  if (!toReject.value) return
+  rejecting.value = true
+  try {
+    await spillteaApi.reject(toReject.value.id)
+    toReject.value = null
+    await Promise.all([loadPosts(), submissions.refresh()])
+  } catch (e) {
+    toReject.value = null
+    error.value = e instanceof Error ? e.message : 'Не вдалося відхилити пост'
+  } finally {
+    rejecting.value = false
+  }
+}
+
+/** Після публікації пост виходить із черги перевірки */
+async function published() {
+  await Promise.all([loadPosts(), submissions.refresh()])
+}
 
 const categories = ref<SpillTeaCategory[]>([])
 const data = ref<Paginated<SpillTeaPost> | null>(null)
@@ -87,6 +120,7 @@ async function loadPosts() {
       categoryId: categoryId.value ? Number(categoryId.value) : undefined,
       onSite: onSiteParam.value ? onSiteParam.value === 'true' : undefined,
       onThreads: onThreadsParam.value ? onThreadsParam.value === 'true' : undefined,
+      submission: (submissionParam.value as 'pending' | 'rejected' | 'all' | null) || undefined,
     })
   } catch (e) {
     error.value = e instanceof Error ? e.message : 'Не вдалося завантажити пости'
@@ -103,9 +137,17 @@ onMounted(async () => {
   }
 })
 
-watch(() => [page.value, categoryId.value, onSiteParam.value, onThreadsParam.value], loadPosts, {
-  immediate: true,
-})
+watch(
+  () => [
+    page.value,
+    categoryId.value,
+    onSiteParam.value,
+    onThreadsParam.value,
+    submissionParam.value,
+  ],
+  loadPosts,
+  { immediate: true },
+)
 </script>
 
 <template>
@@ -136,6 +178,15 @@ watch(() => [page.value, categoryId.value, onSiteParam.value, onThreadsParam.val
       hide-details
       density="comfortable"
       style="max-width: 240px"
+    />
+    <v-select
+      v-model="submissionParam"
+      :items="submissionItems"
+      label="Від користувачів"
+      clearable
+      hide-details
+      density="comfortable"
+      style="max-width: 260px"
     />
     <v-spacer />
     <span v-if="data" class="text-body-2 text-medium-emphasis">Всього: {{ data.total }}</span>
@@ -168,6 +219,15 @@ watch(() => [page.value, categoryId.value, onSiteParam.value, onThreadsParam.val
             {{ lang }}
           </v-chip>
           <PublicationChips :publications="post.publications" />
+          <template v-if="post.submittedAt">
+            <v-chip v-if="post.rejectedAt" size="small" color="error" variant="tonal">
+              Відхилено
+            </v-chip>
+            <v-chip v-else size="small" color="warning" variant="tonal">Від користувача</v-chip>
+            <v-chip v-if="!post.allowComments" size="small" variant="outlined">
+              Без коментарів
+            </v-chip>
+          </template>
           <v-spacer />
           <v-btn
             v-for="channel in freeChannels(post)"
@@ -178,6 +238,15 @@ watch(() => [page.value, categoryId.value, onSiteParam.value, onThreadsParam.val
             @click="channel === 'site' ? openSite(post) : openThreads(post)"
           >
             {{ publishLabels[channel] }}
+          </v-btn>
+          <v-btn
+            v-if="post.submittedAt && !post.publishedAt && !post.rejectedAt"
+            variant="text"
+            color="error"
+            prepend-icon="mdi-close-circle-outline"
+            @click="toReject = post"
+          >
+            Відхилити
           </v-btn>
           <v-btn
             :to="{ name: 'spilltea-post', params: { id: post.id } }"
@@ -198,9 +267,23 @@ watch(() => [page.value, categoryId.value, onSiteParam.value, onThreadsParam.val
     text="Перекладіть пост у Sources — він з'явиться тут усіма мовами"
   />
 
-  <PublishDialog v-if="publishing" v-model="publishOpen" :post="publishing" @done="loadPosts" />
+  <PublishDialog v-if="publishing" v-model="publishOpen" :post="publishing" @done="published" />
 
-  <PublishSiteDialog v-if="publishing" v-model="siteOpen" :post="publishing" @done="loadPosts" />
+  <PublishSiteDialog v-if="publishing" v-model="siteOpen" :post="publishing" @done="published" />
+
+  <v-dialog
+    :model-value="!!toReject"
+    max-width="480"
+    @update:model-value="!rejecting && (toReject = null)"
+  >
+    <v-card title="Відхилити пост?" text="Він не з'явиться на сайті. Автор побачить «Not published».">
+      <v-card-actions>
+        <v-spacer />
+        <v-btn :disabled="rejecting" @click="toReject = null">Скасувати</v-btn>
+        <v-btn color="error" variant="flat" :loading="rejecting" @click="reject">Відхилити</v-btn>
+      </v-card-actions>
+    </v-card>
+  </v-dialog>
 
   <v-pagination
     v-if="data && data.totalPages > 1"
