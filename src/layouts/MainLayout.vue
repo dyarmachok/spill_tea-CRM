@@ -34,6 +34,7 @@ const menu = [
   },
   { title: 'Sources', icon: 'mdi-database-outline', to: { name: 'sources' } },
   { title: 'SpillTea', icon: 'mdi-tea-outline', to: { name: 'spilltea' } },
+  { title: 'Від користувачів', icon: 'mdi-account-edit-outline', to: { name: 'submissions' } },
   { title: 'Черга', icon: 'mdi-calendar-clock-outline', to: { name: 'queue' } },
   { title: 'Скарги', icon: 'mdi-flag-outline', to: { name: 'reports' } },
   { title: 'Категорії', icon: 'mdi-shape-outline', to: { name: 'categories' } },
@@ -62,7 +63,7 @@ function logout() {
         <template v-if="item.to.name === 'reports' && reports.openTotal" #append>
           <v-badge color="error" :content="reports.openTotal" inline />
         </template>
-        <template v-else-if="item.to.name === 'spilltea' && submissions.pendingTotal" #append>
+        <template v-else-if="item.to.name === 'submissions' && submissions.pendingTotal" #append>
           <v-badge color="warning" :content="submissions.pendingTotal" inline />
         </template>
       </v-list-item>

@@ -24,19 +24,29 @@ import {
 import { channelIcons } from '@/utils/publications'
 import { useSubmissionsStore } from '@/stores/submissions'
 
+/** true — вкладка «Від користувачів», інакше перекладені пости */
+const props = withDefaults(defineProps<{ fromUsers?: boolean }>(), { fromUsers: false })
+
 const LIMIT = 20
 
 const { page, categoryId } = useListQuery()
 const onSiteParam = useQueryParam('onSite')
 const onThreadsParam = useQueryParam('onThreads')
-const submissionParam = useQueryParam('submission')
+const submissionParam = useQueryParam('status')
 const submissions = useSubmissionsStore()
 
-const submissionItems = [
-  { title: 'На перевірці', value: 'pending' },
-  { title: 'Відхилені', value: 'rejected' },
-  { title: 'Усі від користувачів', value: 'all' },
-]
+type Status = 'pending' | 'published' | 'rejected'
+/** Без параметра — на перевірці */
+const status = computed<Status>({
+  get: () => (submissionParam.value as Status | null) ?? 'pending',
+  set: (value) => (submissionParam.value = value === 'pending' ? null : value),
+})
+
+const userQueries = {
+  pending: { submission: 'pending' },
+  published: { submission: 'all', onSite: true },
+  rejected: { submission: 'rejected' },
+} as const
 
 /** Пост, для якого відкрито підтвердження відхилення */
 const toReject = ref<SpillTeaPost | null>(null)
@@ -118,9 +128,13 @@ async function loadPosts() {
       page: page.value,
       limit: LIMIT,
       categoryId: categoryId.value ? Number(categoryId.value) : undefined,
-      onSite: onSiteParam.value ? onSiteParam.value === 'true' : undefined,
-      onThreads: onThreadsParam.value ? onThreadsParam.value === 'true' : undefined,
-      submission: (submissionParam.value as 'pending' | 'rejected' | 'all' | null) || undefined,
+      ...(props.fromUsers
+        ? userQueries[status.value]
+        : {
+            submission: 'none',
+            onSite: onSiteParam.value ? onSiteParam.value === 'true' : undefined,
+            onThreads: onThreadsParam.value ? onThreadsParam.value === 'true' : undefined,
+          }),
     })
   } catch (e) {
     error.value = e instanceof Error ? e.message : 'Не вдалося завантажити пости'
@@ -139,6 +153,7 @@ onMounted(async () => {
 
 watch(
   () => [
+    props.fromUsers,
     page.value,
     categoryId.value,
     onSiteParam.value,
@@ -151,6 +166,20 @@ watch(
 </script>
 
 <template>
+  <v-btn-toggle
+    v-if="fromUsers"
+    v-model="status"
+    mandatory
+    color="primary"
+    variant="outlined"
+    density="comfortable"
+    class="mb-4"
+  >
+    <v-btn value="pending">На перевірці</v-btn>
+    <v-btn value="published">Опубліковані</v-btn>
+    <v-btn value="rejected">Відхилені</v-btn>
+  </v-btn-toggle>
+
   <div class="d-flex flex-wrap align-center ga-4 mb-4">
     <v-select
       v-model="categoryId"
@@ -161,33 +190,26 @@ watch(
       density="comfortable"
       style="max-width: 360px"
     />
-    <v-select
-      v-model="onSiteParam"
-      :items="siteItems"
-      label="Сайт"
-      clearable
-      hide-details
-      density="comfortable"
-      style="max-width: 240px"
-    />
-    <v-select
-      v-model="onThreadsParam"
-      :items="threadsItems"
-      label="Threads"
-      clearable
-      hide-details
-      density="comfortable"
-      style="max-width: 240px"
-    />
-    <v-select
-      v-model="submissionParam"
-      :items="submissionItems"
-      label="Від користувачів"
-      clearable
-      hide-details
-      density="comfortable"
-      style="max-width: 260px"
-    />
+    <template v-if="!fromUsers">
+      <v-select
+        v-model="onSiteParam"
+        :items="siteItems"
+        label="Сайт"
+        clearable
+        hide-details
+        density="comfortable"
+        style="max-width: 240px"
+      />
+      <v-select
+        v-model="onThreadsParam"
+        :items="threadsItems"
+        label="Threads"
+        clearable
+        hide-details
+        density="comfortable"
+        style="max-width: 240px"
+      />
+    </template>
     <v-spacer />
     <span v-if="data" class="text-body-2 text-medium-emphasis">Всього: {{ data.total }}</span>
   </div>
@@ -264,7 +286,11 @@ watch(
     v-else-if="data && !loading"
     icon="mdi-tea-outline"
     title="Постів поки немає"
-    text="Перекладіть пост у Sources — він з'явиться тут усіма мовами"
+    :text="
+      fromUsers
+        ? 'Тут з’являться пости, надіслані з сайту'
+        : 'Перекладіть пост у Sources — він з\'явиться тут усіма мовами'
+    "
   />
 
   <PublishDialog v-if="publishing" v-model="publishOpen" :post="publishing" @done="published" />
@@ -276,7 +302,10 @@ watch(
     max-width="480"
     @update:model-value="!rejecting && (toReject = null)"
   >
-    <v-card title="Відхилити пост?" text="Він не з'явиться на сайті. Автор побачить «Not published».">
+    <v-card
+      title="Відхилити пост?"
+      text="Він не з'явиться на сайті. Автор побачить «Not published»."
+    >
       <v-card-actions>
         <v-spacer />
         <v-btn :disabled="rejecting" @click="toReject = null">Скасувати</v-btn>

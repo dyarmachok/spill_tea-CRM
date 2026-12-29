@@ -36,6 +36,13 @@ const router = createRouter({
           meta: { title: 'SpillTea' },
         },
         {
+          path: 'submissions',
+          name: 'submissions',
+          component: () => import('../views/SpillTeaView.vue'),
+          props: { fromUsers: true },
+          meta: { title: 'Від користувачів' },
+        },
+        {
           path: 'queue',
           name: 'queue',
           component: () => import('../views/QueueView.vue'),

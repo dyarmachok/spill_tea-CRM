@@ -55,8 +55,8 @@ export interface SpillTeaQuery {
   onSite?: boolean
   /** true — опубліковані в Threads, false — ще ні */
   onThreads?: boolean
-  /** Лише надіслані з сайту */
-  submission?: 'pending' | 'rejected' | 'all'
+  /** Надіслані з сайту; none — без них */
+  submission?: 'pending' | 'rejected' | 'all' | 'none'
 }
 
 export const spillteaApi = {

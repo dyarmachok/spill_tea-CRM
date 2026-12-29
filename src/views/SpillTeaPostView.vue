@@ -58,7 +58,12 @@ async function reload() {
 </script>
 
 <template>
-  <v-btn :to="{ name: 'spilltea' }" variant="text" prepend-icon="mdi-arrow-left" class="mb-4">
+  <v-btn
+    :to="{ name: post?.submittedAt ? 'submissions' : 'spilltea' }"
+    variant="text"
+    prepend-icon="mdi-arrow-left"
+    class="mb-4"
+  >
     До списку
   </v-btn>
 
