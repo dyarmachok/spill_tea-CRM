@@ -126,7 +126,7 @@ onMounted(load)
       </template>
       <template #[`item.paid`]="{ item }">
         <v-chip v-if="item.paid" size="small" color="warning" variant="tonal" prepend-icon="mdi-lock">
-          Tea+
+          Whisper+
         </v-chip>
         <span v-else class="text-medium-emphasis">Безкоштовна</span>
       </template>

@@ -240,7 +240,7 @@ onMounted(load)
         v-if="!loading && !queue.length"
         icon="mdi-calendar-blank-outline"
         title="Черга порожня"
-        text="Відкрийте SpillTea і натисніть «Опублікувати» на пості"
+        text="Відкрийте QuietSpill і натисніть «Опублікувати» на пості"
       />
     </v-col>
   </v-row>

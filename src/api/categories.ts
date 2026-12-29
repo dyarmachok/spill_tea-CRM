@@ -13,9 +13,9 @@ export interface Category {
   sourceCategoryId: number | null
   /** null — ще не перевірено (машинний переклад) */
   reviewedAt: string | null
-  /** Постів у SpillTea */
+  /** Постів у QuietSpill */
   postCount: number
-  /** Платна (Tea+): на сайті текст лише для передплатників, у Threads не публікується */
+  /** Платна (Whisper+): на сайті текст лише для передплатників, у Threads не публікується */
   paid: boolean
   translations: Partial<Record<Language, LocalizedName>>
   updatedAt: string

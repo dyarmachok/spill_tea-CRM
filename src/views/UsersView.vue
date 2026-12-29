@@ -18,8 +18,8 @@ const loading = ref(false)
 const error = ref('')
 
 const teaPlusItems: { title: string; value: TeaPlusFilter }[] = [
-  { title: 'Tea+ діє', value: 'active' },
-  { title: 'Tea+ закінчився', value: 'expired' },
+  { title: 'Whisper+ діє', value: 'active' },
+  { title: 'Whisper+ закінчився', value: 'expired' },
   { title: 'Купували хоч раз', value: 'purchased' },
   { title: 'Не купували', value: 'never' },
 ]
@@ -41,14 +41,14 @@ watch(search, (value) => {
 const headers = [
   { title: 'ID', key: 'id', sortable: false, width: 70 },
   { title: 'Email', key: 'email', sortable: false },
-  { title: 'Tea+', key: 'teaPlus', sortable: false },
+  { title: 'Whisper+', key: 'teaPlus', sortable: false },
   { title: 'Оплати', key: 'payments', sortable: false },
   { title: 'Реєстрація', key: 'createdAt', sortable: false },
 ]
 
 const formatDate = (iso: string) => new Date(iso).toLocaleDateString('uk-UA', { day: 'numeric', month: 'short', year: 'numeric' })
 
-/** Скільки днів лишилось до кінця Tea+ */
+/** Скільки днів лишилось до кінця Whisper+ */
 const daysLeft = (until: string) => Math.ceil((new Date(until).getTime() - Date.now()) / 86_400_000)
 
 async function load() {
@@ -87,7 +87,7 @@ watch(() => [page.value, teaPlusParam.value, roleParam.value, qParam.value], loa
     <v-select
       v-model="teaPlusParam"
       :items="teaPlusItems"
-      label="Tea+"
+      label="Whisper+"
       clearable
       hide-details
       density="comfortable"

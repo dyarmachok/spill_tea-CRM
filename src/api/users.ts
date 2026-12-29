@@ -2,7 +2,7 @@ import { request, toQueryString, type Paginated } from './http'
 
 export type UserRole = 'user' | 'admin'
 
-/** active — Tea+ діє; expired — купував, але закінчився; purchased — купував хоч раз; never — не купував */
+/** active — Whisper+ діє; expired — купував, але закінчився; purchased — купував хоч раз; never — не купував */
 export type TeaPlusFilter = 'active' | 'expired' | 'purchased' | 'never'
 
 export interface AdminUser {
@@ -12,7 +12,7 @@ export interface AdminUser {
   username: string
   role: UserRole
   createdAt: string
-  /** Tea+ діє зараз */
+  /** Whisper+ діє зараз */
   teaPlus: boolean
   teaPlusUntil: string | null
   /** Лише завершені оплати */

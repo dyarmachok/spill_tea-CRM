@@ -26,14 +26,14 @@ const router = createRouter({
           path: 'spilltea',
           name: 'spilltea',
           component: () => import('../views/SpillTeaView.vue'),
-          meta: { title: 'SpillTea' },
+          meta: { title: 'QuietSpill' },
         },
         {
           path: 'spilltea/:id',
           name: 'spilltea-post',
           component: () => import('../views/SpillTeaPostView.vue'),
           props: (route) => ({ id: Number(route.params.id) }),
-          meta: { title: 'SpillTea' },
+          meta: { title: 'QuietSpill' },
         },
         {
           path: 'submissions',

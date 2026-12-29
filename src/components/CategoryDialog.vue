@@ -156,7 +156,7 @@ async function saveAsReviewed() {
         <v-checkbox v-model="reviewed" label="Перевірено: назви й slug коректні" hide-details />
         <v-checkbox
           v-model="paid"
-          label="Платна (Tea+): повний текст лише для передплатників, у Threads не публікується"
+          label="Платна (Whisper+): повний текст лише для передплатників, у Threads не публікується"
           hide-details
         />
       </v-card-text>
