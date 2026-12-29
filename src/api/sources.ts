@@ -24,7 +24,7 @@ export interface SourcePost {
   commentsCount: number
   reactions: Record<string, number>
   createdAt: string
-  /** Пост SpillTea, якщо вже перекладено */
+  /** Пост QuietSpill, якщо вже перекладено */
   postId: number | null
 }
 
@@ -43,7 +43,7 @@ export const sourcesApi = {
     request<Paginated<SourcePost>>(`/api/sources?${toQueryString(query)}`),
   categories: () => request<SourceCategory[]>('/api/sources/categories'),
   get: (id: number) => request<SourcePost>(`/api/sources/${id}`),
-  /** Перекладає всіма мовами й зберігає в SpillTea */
+  /** Перекладає всіма мовами й зберігає в QuietSpill */
   translate: (id: number) =>
     request<SpillTeaPost>(`/api/sources/${id}/translate`, { method: 'POST' }),
 }

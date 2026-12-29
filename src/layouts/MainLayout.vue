@@ -33,7 +33,7 @@ const menu = [
     exact: true,
   },
   { title: 'Sources', icon: 'mdi-database-outline', to: { name: 'sources' } },
-  { title: 'SpillTea', icon: 'mdi-tea-outline', to: { name: 'spilltea' } },
+  { title: 'QuietSpill', icon: 'mdi-tea-outline', to: { name: 'spilltea' } },
   { title: 'Від користувачів', icon: 'mdi-account-edit-outline', to: { name: 'submissions' } },
   { title: 'Черга', icon: 'mdi-calendar-clock-outline', to: { name: 'queue' } },
   { title: 'Скарги', icon: 'mdi-flag-outline', to: { name: 'reports' } },
@@ -49,7 +49,7 @@ function logout() {
 
 <template>
   <v-navigation-drawer v-model="drawer">
-    <v-list-item title="Spilltea CRM" class="py-4" />
+    <v-list-item title="QuietSpill CRM" class="py-4" />
     <v-divider />
     <v-list nav>
       <v-list-item

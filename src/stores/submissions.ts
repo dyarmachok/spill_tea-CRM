@@ -11,7 +11,7 @@ export const useSubmissionsStore = defineStore('submissions', () => {
     try {
       pendingTotal.value = (await spillteaApi.list({ submission: 'pending', limit: 1 })).total
     } catch {
-      // Лічильник не критичний: помилку покаже сама сторінка SpillTea
+      // Лічильник не критичний: помилку покаже сама сторінка QuietSpill
     }
   }
 
