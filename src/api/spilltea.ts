@@ -39,6 +39,8 @@ export interface SpillTeaPost {
   /** Надіслано користувачем із сайту; null — імпорт */
   submittedAt: string | null
   rejectedAt: string | null
+  /** Видалено автором; копія лишена через скаргу або Threads */
+  deletedAt: string | null
   allowComments: boolean
   createdAt: string
   updatedAt: string
@@ -56,7 +58,7 @@ export interface SpillTeaQuery {
   /** true — опубліковані в Threads, false — ще ні */
   onThreads?: boolean
   /** Надіслані з сайту; none — без них */
-  submission?: 'pending' | 'rejected' | 'all' | 'none'
+  submission?: 'pending' | 'rejected' | 'all' | 'none' | 'deleted'
 }
 
 export const spillteaApi = {

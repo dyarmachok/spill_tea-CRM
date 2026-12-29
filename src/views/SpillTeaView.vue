@@ -35,7 +35,7 @@ const onThreadsParam = useQueryParam('onThreads')
 const submissionParam = useQueryParam('status')
 const submissions = useSubmissionsStore()
 
-type Status = 'pending' | 'published' | 'rejected'
+type Status = 'pending' | 'published' | 'rejected' | 'deleted'
 /** Без параметра — на перевірці */
 const status = computed<Status>({
   get: () => (submissionParam.value as Status | null) ?? 'pending',
@@ -46,6 +46,7 @@ const userQueries = {
   pending: { submission: 'pending' },
   published: { submission: 'all', onSite: true },
   rejected: { submission: 'rejected' },
+  deleted: { submission: 'deleted' },
 } as const
 
 /** Пост, для якого відкрито підтвердження відхилення */
@@ -96,9 +97,9 @@ const threadsItems = [
 const channels: PublicationChannel[] = ['site', 'threads']
 const publishLabels: Record<PublicationChannel, string> = { site: 'На сайт', threads: 'В Threads' }
 
-/** Канали, куди пост ще не додано */
+/** Канали, куди пост ще не додано; видалений автором не публікується */
 const freeChannels = (post: SpillTeaPost) =>
-  channels.filter((c) => !post.publications.some((p) => p.channel === c))
+  post.deletedAt ? [] : channels.filter((c) => !post.publications.some((p) => p.channel === c))
 
 const languagesOf = (post: SpillTeaPost) =>
   languageOrder.filter((lang) => post.translations.some((t) => t.lang === lang))
@@ -178,6 +179,7 @@ watch(
     <v-btn value="pending">На перевірці</v-btn>
     <v-btn value="published">Опубліковані</v-btn>
     <v-btn value="rejected">Відхилені</v-btn>
+    <v-btn value="deleted">Видалені автором</v-btn>
   </v-btn-toggle>
 
   <div class="d-flex flex-wrap align-center ga-4 mb-4">
@@ -242,7 +244,18 @@ watch(
           </v-chip>
           <PublicationChips :publications="post.publications" />
           <template v-if="post.submittedAt">
-            <v-chip v-if="post.rejectedAt" size="small" color="error" variant="tonal">
+            <template v-if="post.deletedAt">
+              <v-chip size="small" color="error" variant="tonal">Автор видалив</v-chip>
+              <v-chip
+                v-if="post.publications.some((p) => p.channel === 'threads')"
+                size="small"
+                color="error"
+                variant="flat"
+              >
+                Є в Threads: видаліть вручну
+              </v-chip>
+            </template>
+            <v-chip v-else-if="post.rejectedAt" size="small" color="error" variant="tonal">
               Відхилено
             </v-chip>
             <v-chip v-else size="small" color="warning" variant="tonal">Від користувача</v-chip>
@@ -262,7 +275,7 @@ watch(
             {{ publishLabels[channel] }}
           </v-btn>
           <v-btn
-            v-if="post.submittedAt && !post.publishedAt && !post.rejectedAt"
+            v-if="post.submittedAt && !post.publishedAt && !post.rejectedAt && !post.deletedAt"
             variant="text"
             color="error"
             prepend-icon="mdi-close-circle-outline"
