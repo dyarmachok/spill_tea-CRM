@@ -15,15 +15,12 @@ export interface Category {
   reviewedAt: string | null
   /** Постів у QuietSpill */
   postCount: number
-  /** Платна (Whisper+): на сайті текст лише для передплатників, у Threads не публікується */
-  paid: boolean
   translations: Partial<Record<Language, LocalizedName>>
   updatedAt: string
 }
 
 export interface CategoryUpdate {
   reviewed?: boolean
-  paid?: boolean
   /** Лише змінені мови й поля */
   translations?: Partial<Record<Language, Partial<LocalizedName>>>
 }

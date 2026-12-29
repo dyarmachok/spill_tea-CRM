@@ -29,7 +29,6 @@ const headers = [
   { title: 'Українська', key: 'uk', sortable: true },
   ...otherLanguages.map((l) => ({ title: l.toUpperCase(), key: l, sortable: true })),
   { title: 'Постів', key: 'postCount', sortable: true, align: 'end' as const },
-  { title: 'Доступ', key: 'paid', sortable: true },
   { title: 'Статус', key: 'reviewedAt', sortable: true },
 ]
 
@@ -123,12 +122,6 @@ onMounted(load)
       <template #[`item.uk`]="{ item }">
         <span class="font-weight-medium">{{ item.uk }}</span>
         <div class="text-caption text-medium-emphasis">/{{ item.translations.en?.slug }}</div>
-      </template>
-      <template #[`item.paid`]="{ item }">
-        <v-chip v-if="item.paid" size="small" color="warning" variant="tonal" prepend-icon="mdi-lock">
-          Whisper+
-        </v-chip>
-        <span v-else class="text-medium-emphasis">Безкоштовна</span>
       </template>
       <template #[`item.reviewedAt`]="{ item }">
         <v-chip
