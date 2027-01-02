@@ -3,6 +3,7 @@ import { ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 import { useAuthStore } from '@/stores/auth'
+import { useChatReportsStore } from '@/stores/chatReports'
 import { useReportsStore } from '@/stores/reports'
 import { useSubmissionsStore } from '@/stores/submissions'
 
@@ -12,6 +13,7 @@ const router = useRouter()
 const drawer = ref(true)
 
 const reports = useReportsStore()
+const chatReports = useChatReportsStore()
 const route = useRoute()
 const submissions = useSubmissionsStore()
 // Нові скарги й пости з'являються в лічильниках при переході між сторінками
@@ -19,6 +21,7 @@ watch(
   () => route.path,
   () => {
     reports.refresh()
+    chatReports.refresh()
     submissions.refresh()
   },
   { immediate: true },
@@ -37,6 +40,7 @@ const menu = [
   { title: 'Від користувачів', icon: 'mdi-account-edit-outline', to: { name: 'submissions' } },
   { title: 'Черга', icon: 'mdi-calendar-clock-outline', to: { name: 'queue' } },
   { title: 'Скарги', icon: 'mdi-flag-outline', to: { name: 'reports' } },
+  { title: 'Скарги на чати', icon: 'mdi-chat-alert-outline', to: { name: 'chat-reports' } },
   { title: 'Категорії', icon: 'mdi-shape-outline', to: { name: 'categories' } },
   { title: 'Користувачі', icon: 'mdi-account-multiple-outline', to: { name: 'users' } },
 ]
@@ -62,6 +66,9 @@ function logout() {
       >
         <template v-if="item.to.name === 'reports' && reports.openTotal" #append>
           <v-badge color="error" :content="reports.openTotal" inline />
+        </template>
+        <template v-else-if="item.to.name === 'chat-reports' && chatReports.openTotal" #append>
+          <v-badge color="error" :content="chatReports.openTotal" inline />
         </template>
         <template v-else-if="item.to.name === 'submissions' && submissions.pendingTotal" #append>
           <v-badge color="warning" :content="submissions.pendingTotal" inline />

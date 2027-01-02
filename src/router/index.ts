@@ -55,6 +55,12 @@ const router = createRouter({
           meta: { title: 'Скарги' },
         },
         {
+          path: 'chat-reports',
+          name: 'chat-reports',
+          component: () => import('../views/ChatReportsView.vue'),
+          meta: { title: 'Скарги на чати' },
+        },
+        {
           path: 'categories',
           name: 'categories',
           component: () => import('../views/CategoriesView.vue'),
